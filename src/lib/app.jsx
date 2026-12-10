@@ -56,7 +56,7 @@ gsap.ticker.add((t) => { lenis.raf(t * 1000); if (world?.active) world.tick(); }
 addEventListener("resize", () => { if (world?.active) world.resize(); ScrollTrigger.refresh(); });
 
 /* ─── page titles ─── */
-export const PAGE_NAMES = { "/": "Home", "/events": "Events", "/schedule": "Schedule", "/register": "Register", "/about": "About", "/contact": "Contact", "/sponsors": "Partners", "/login": "Sign in", "/signup": "Create account", "/profile": "Profile" };
+export const PAGE_NAMES = { "/": "Home", "/events": "Events", "/schedule": "Schedule", "/register": "Register", "/about": "About", "/contact": "Contact", "/sponsors": "Partners", "/login": "Sign in", "/signup": "Create account", "/privacy": "Terms and privacy", "/profile": "Profile" };
 export const nameFor = (path) => PAGE_NAMES[path] || (path.startsWith("/events/") ? "Event" : "Lost");
 
 /* ─── navigation ─── */

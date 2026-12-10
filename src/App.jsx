@@ -21,6 +21,7 @@ import Sponsors from "./pages/Sponsors.jsx";
 import { useFest } from "./data/fest.js";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
+import Privacy from "./pages/Privacy.jsx";
 const Profile = lazy(() => import("./pages/Profile.jsx"));
 import NotFound from "./pages/NotFound.jsx";
 
@@ -72,6 +73,7 @@ export default function App() {
           <Route path="/sponsors" element={<Sponsors />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/profile" element={<Suspense fallback={null}><Profile /></Suspense>} />
           <Route path="*" element={<NotFound />} />
         </Routes>

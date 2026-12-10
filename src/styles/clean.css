@@ -384,6 +384,16 @@ main#page { position: relative; z-index: 1; }
 .auth__note { text-align: center; font-size: 13px; color: rgba(9, 11, 26, 0.55); }
 .auth .btn--block:disabled, .prof .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 @media (max-width: 899px) { .auth { padding-top: 80px; } .auth__grid { grid-template-columns: 1fr; } .auth__card { padding: 20px; } }
+/* Terms and privacy notice (/privacy): the sign-up card's surface, with readable running text. */
+.notice { gap: 28px; }
+.notice section { display: grid; gap: 12px; scroll-margin-top: 110px; }
+.notice h3 { font: 700 1rem var(--sans); margin-top: 8px; }
+.notice p, .notice li { font-size: 16px; line-height: 1.6; }
+.notice ul { display: grid; gap: 8px; padding-left: 1.25em; list-style: disc; }
+.notice li::marker { color: var(--royal); }
+.notice__draft { padding: 14px 16px; border-left: 3px solid var(--royal); border-radius: 6px; background: rgba(91, 75, 219, 0.08); }
+.notice__tbc { color: var(--royal); }
+.notice__meta { font: 500 12px var(--mono); color: rgba(9, 11, 26, 0.6); }
 
 .prof { max-width: 1120px; margin: 0 auto; padding-top: clamp(96px, 14vh, 132px); padding-bottom: 80px; }
 .prof__head { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }

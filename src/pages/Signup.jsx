@@ -99,7 +99,7 @@ export default function Signup() {
             <PasswordField label="Password" value={pw} onChange={(e) => { setPw(e.target.value); clear(); }} error={tried ? errors.pw : null} autoComplete="new-password" hint="At least 8 characters." />
             <PasswordField label="Confirm password" value={pw2} onChange={(e) => setPw2(e.target.value)} error={tried ? errors.pw2 : null} autoComplete="new-password" />
           </div>
-          <label className="field"><span><input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); clear(); }} /> I agree to the privacy notice.</span><Err>{tried ? errors.consent : null}</Err></label>
+          <label className="field field--check"><span><input type="checkbox" checked={consent} onChange={(e) => { setConsent(e.target.checked); clear(); }} /><span>I agree to the <a className="link" href="/privacy#terms" target="_blank" rel="noopener">terms and conditions</a> and the <a className="link" href="/privacy#privacy" target="_blank" rel="noopener">privacy notice</a>.</span></span><Err>{tried ? errors.consent : null}</Err></label>
           <Err>{top}</Err>
           <button className="btn btn--solid btn--block" type="submit" disabled={busy || status === "loading"}>{busy ? "Creating account…" : "Create account"}</button>
           <p className="auth__alt">Already have an account? <TLink to={`/login${q}`} className="link">Sign in</TLink></p>
