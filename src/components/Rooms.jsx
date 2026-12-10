@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { TLink, lenis, reduceMotion } from "../lib/app.jsx";
 import { STOP } from "../world/stops.js";
 import { EVENTS, fmtSlot } from "../data/events.js";
+import { useCatalogue } from "../lib/catalogue.js";
 import { pad2 } from "./misc.jsx";
 
 /* The events chapter of the home journey.
@@ -14,6 +15,12 @@ export default function Rooms() {
   const steps = useRef([]);
   const title = useRef(null);
   const e = EVENTS[active];
+  // The walk's stops come from the built-in list; the title and category shown are the CURRENT ones from the
+  // backend (matched by slug), so a rename in the Admin Portal shows here too. Built-in values are the fallback.
+  const cat = useCatalogue();
+  const live = cat.status === "ready" ? cat.events.find((x) => x.slug === e.slug) : null;
+  const shownTitle = live?.title || e.title;
+  const shownCategory = live?.category || e.category;
 
   useEffect(() => {
     const io = new IntersectionObserver((entries) => {
@@ -64,8 +71,8 @@ export default function Rooms() {
 
           <div className="rooms__body" ref={title} key={e.slug}>
             <p className="rooms__mask mono acc"><span className="rooms__in">Fig. {e.no}</span></p>
-            <h3 className="rooms__title"><span className="rooms__mask"><span className="rooms__in">{e.title}</span></span></h3>
-            <p className="rooms__meta rooms__fade">{e.category}{e.slots?.[0] ? ` · Day ${pad2(e.slots[0].day)} · ${fmtSlot(e.slots[0])}` : " · Details to be announced"}</p>
+            <h3 className="rooms__title"><span className="rooms__mask"><span className="rooms__in">{shownTitle}</span></span></h3>
+            <p className="rooms__meta rooms__fade">{shownCategory}{e.slots?.[0] ? ` · Day ${pad2(e.slots[0].day)} · ${fmtSlot(e.slots[0])}` : " · Details to be announced"}</p>
             <div className="rooms__actions rooms__fade">
               <a href={`/events/${e.slug}`} target="_blank" rel="noopener" className="btn btn--solid">View event <i>↗</i></a>
               <TLink to={`/register?event=${e.slug}`} className="btn btn--ghost">Registration</TLink>

@@ -51,6 +51,17 @@ function fetchCatalogue() {
   return inflight;
 }
 
+/* Current titles for the home-page 3D walk. The walk keeps its fixed layout from src/data/events.js (one stop per
+   built-in event), but shows each event's CURRENT title and category from the backend, matched by slug, so a rename in
+   the Admin Portal reaches the home page too. Resolves to an empty Map on any failure or after `ms` milliseconds, so the
+   walk always renders, falling back to the built-in names. New or archived events do not change the walk's layout. */
+export function liveTitles(ms = 2500) {
+  if (STATIC_MODE) return Promise.resolve(new Map());
+  const late = new Promise((resolve) => setTimeout(() => resolve(null), ms));
+  return Promise.race([fetchCatalogue().catch(() => null), late]).then((events) =>
+    new Map((events || []).map((e) => [e.slug, { title: e.title, short: e.title.split(" – ")[0], category: e.category }])));
+}
+
 /* { status: "loading" | "ready" | "error", events, categories, error, reload } */
 export function useCatalogue() {
   const [state, setState] = useState(() => STATIC_MODE ? { status: "ready", events: STATIC_EVENTS } : cache ? { status: "ready", events: cache } : { status: "loading", events: [] });

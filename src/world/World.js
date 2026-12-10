@@ -16,6 +16,7 @@ import { createHypercube } from "./Hypercube.js";
 import { STOP, STOPS, STOP_LABELS } from "./stops.js";
 import gsap from "gsap";
 import { EVENTS } from "../data/events.js";
+import { liveTitles } from "../lib/catalogue.js";
 import { FEST, dayLabel } from "../data/fest.js";
 import { artAsImageSrc } from "../data/art.js";
 import { MOMENTS, MOMENT_SHEET, HERO_FILM } from "../data/moments.js";
@@ -766,7 +767,10 @@ export class World {
     });
     this.heroWord.material.needsUpdate = true;
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
+    // Current titles from the backend, matched by slug; an empty Map (built-in names) if it is slow or unreachable.
+    const live = await liveTitles();
     await Promise.all(EVENTS.map(async (e, i) => {
+      const cur = live.get(e.slug);
       const img = new Image(); img.src = artAsImageSrc(e.art); await img.decode();
       const c = document.createElement("canvas"); c.width = 768; c.height = 960;
       const x = c.getContext("2d");
@@ -777,11 +781,12 @@ export class World {
       x.textAlign = "left";
       x.drawImage(img, 84, 120, 600, 540);
       x.fillStyle = "#090B1A"; x.fillRect(64, 690, 640, 1.5);
-      let size = 92; const title = e.short || e.title;
+      let size = 92; const title = cur?.short || e.short || e.title;
+      const category = cur?.category || e.category;
       do { x.font = `700 ${size}px 'Syne', sans-serif`; size -= 4; } while (x.measureText(title).width > 640 && size > 40);
       x.fillText(title, 62, 712);
       x.font = "500 20px 'Manrope', sans-serif"; x.globalAlpha = 0.7;
-      x.fillText(e.slots?.[0] ? `${e.category}  ·  Day ${e.slots[0].day}  ·  ${dayLabel(e.slots[0].day)}` : `${e.category}  ·  Details to be announced`, 64, 828);
+      x.fillText(e.slots?.[0] ? `${category}  ·  Day ${e.slots[0].day}  ·  ${dayLabel(e.slots[0].day)}` : `${category}  ·  Details to be announced`, 64, 828);
       x.fillText(`${FEST.name} ’${FEST.edition.slice(2)}`, 64, 868); x.globalAlpha = 1;
       // print finish: fine paper grain and a soft vignette
       const grain = x.getImageData(0, 0, 768, 960), gd = grain.data;
