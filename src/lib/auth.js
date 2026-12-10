@@ -27,7 +27,7 @@ let view = null;
 const subs = new Set();
 const mapUser = (a) => ({
   id: a.unique_user_id, name: a.name || "", email: a.email || "", phone: a.phone || "", sap: a.sap || "",
-  campus: a.campus || "", campusOther: "", institution: a.institution || "", city: a.city || "", program: a.program || "",
+  campus: a.campus || "", campusOther: a.campusOther || "", institution: a.institution || "", city: a.city || "", program: a.program || "",
   year: yearLabel(a.year), type: a.participant_type, avatar: read(AVATARS, {})[a.unique_user_id] || null
 });
 const set = (changes) => {
@@ -67,7 +67,9 @@ export async function refreshMe() {
 if (typeof window !== "undefined") { if (import.meta.env.VITE_CATALOGUE_SOURCE === "static") set({ status: "ready" }); else refreshMe(); }   // a backend-less preview never calls the API
 
 /* ─── validation shared by sign up and profile (the server checks everything again) ─── */
-export const campusOf = (u) => u.campus || u.institution || "";
+/* "Other": the campus is not on the list and the student typed its name (OD-14); the backend answers campus "Other" + campusOther. */
+export const OTHER = "Other";
+export const campusOf = (u) => (u.campus === OTHER ? u.campusOther || OTHER : u.campus || u.institution || "");
 export function validateProfile(v, kind = "NMIMS") {
   const e = {};
   if (v.name.trim().length < 2) e.name = "Your full name, please.";
@@ -80,7 +82,7 @@ export function validateProfile(v, kind = "NMIMS") {
   } else {
     if (!/^\d{8,12}$/.test(v.sap.trim())) e.sap = "Your SAP ID: 8 to 12 digits, numbers only.";
     if (!v.campus) e.campus = "Which campus are you from?";
-    if (v.campus === "Other" && v.campusOther.trim().length < 2) e.campusOther = "Tell us which campus or college.";
+    if (v.campus === OTHER && v.campusOther.trim().length < 2) e.campusOther = "Type your campus name.";
   }
   return e;
 }
@@ -91,7 +93,7 @@ const phone10 = (p) => p.replace(/\D/g, "").slice(-10);
 /* ─── sign up ─── */
 export async function signUp(v, password, consent) {
   const body = { name: v.name.trim(), email: v.email.trim().toLowerCase(), sap: v.sap.trim(), phone: phone10(v.phone), campus: v.campus, program: (v.program || "").trim(), year: yearCode(v.year), password, consent: consent === true };
-  if (v.campus === "Other") body.campusOther = v.campusOther.trim();
+  if (v.campus === OTHER) body.campusOther = v.campusOther.trim();
   const r = await post("/auth/signup/nmims", body);
   return r.ok ? { ok: true, email: r.data?.account?.email || body.email } : fail(r);
 }
@@ -156,9 +158,13 @@ export async function logOut() {
 export async function updateProfile(v) {
   const a = st.account; if (!a) return { ok: false, error: "Not signed in." };
   const next = { name: v.name.trim(), phone: phone10(v.phone), program: (v.program || "").trim(), year: yearCode(v.year) };
-  if (a.participant_type === "NMIMS") next.campus = v.campus;
   const body = {};
   for (const [k, val] of Object.entries(next)) if (val !== (a[k] || "")) body[k] = val;
+  if (a.participant_type === "NMIMS") {
+    // campus and its typed name travel together: the server ignores campusOther sent without campus (OD-14)
+    const other = v.campus === OTHER ? v.campusOther.trim() : "";
+    if (v.campus !== (a.campus || "") || other !== (a.campusOther || "")) { body.campus = v.campus; body.campusOther = other; }
+  }
   if (!Object.keys(body).length) return { ok: true, unchanged: true };
   const r = await call(() => patch("/auth/profile", body));
   if (!r.ok) return fail(r);

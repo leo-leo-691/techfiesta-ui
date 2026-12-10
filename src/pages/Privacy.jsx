@@ -53,7 +53,7 @@ export default function Privacy() {
 
             <h3>What we collect when you sign up</h3>
             <ul>
-              <li><b>NMIMS students:</b> full name, email, mobile number, SAP ID, campus, year, and your programme if you give it.</li>
+              <li><b>NMIMS students:</b> full name, email, mobile number, SAP ID, campus (or the campus name you type, if you choose “Other”), year, and your programme if you give it.</li>
               <li><b>Students from other colleges:</b> full name, email, mobile number, college or institution, city, year, your programme if you give it, and a photo or scan of your college ID.</li>
               <li>Your password. It is stored only in a scrambled (hashed) form that cannot be turned back into the password.</li>
               <li>The date and time you agreed to this notice, and which version you agreed to.</li>

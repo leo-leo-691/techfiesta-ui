@@ -26,12 +26,13 @@ function ProfileBody({ user }) {
   const saved = useSaved();
   const { events } = useCatalogue();
   const evOf = (s) => events.find((e) => e.slug === s);
-  const [v, setV] = useState({ name: user.name, email: user.email, phone: user.phone, sap: user.sap, campus: user.campus, campusOther: "", institution: user.institution, city: user.city, program: user.program || "", year: user.year });
+  const [v, setV] = useState({ name: user.name, email: user.email, phone: user.phone, sap: user.sap, campus: user.campus, campusOther: user.campusOther, institution: user.institution, city: user.city, program: user.program || "", year: user.year });
   const kind = user.type === "EXTERNAL" ? "EXTERNAL" : "NMIMS";
   const [tried, setTried] = useState(false), [note, setNote] = useState(""), [server, setServer] = useState({}), [saving, setSaving] = useState(false), [top, setTop] = useState("");
   const errors = { ...validateProfile(v, kind), ...server };
   const set = (k) => (e) => { setV((x) => ({ ...x, [k]: e.target.value })); setNote(""); setServer({}); setTop(""); };
-  const dirty = ["name", "phone", "campus", "program", "year"].some((k) => (v[k] || "") !== (user[k] || ""));
+  const dirty = ["name", "phone", "campus", "program", "year"].some((k) => (v[k] || "") !== (user[k] || ""))
+    || (v.campus === "Other" && v.campusOther.trim() !== (user.campusOther || ""));   // a new typed campus name (OD-14)
 
   const save = async (e) => {
     e.preventDefault(); setTried(true);

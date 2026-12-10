@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { get } from "../lib/api.js";
-import { YEARS } from "../lib/auth.js";
+import { YEARS, OTHER } from "../lib/auth.js";
 
 export { YEARS };
 export const blankProfile = { name: "", email: "", phone: "", sap: "", campus: "", campusOther: "", program: "", year: "", institution: "", city: "" };
@@ -37,7 +37,10 @@ export function PasswordField({ label = "Password", value, onChange, error, auto
 export function ProfileFields({ v, set, errors, tried, lockSap, lockEmail, kind = "NMIMS", lockOrg }) {
   const e = (k) => (tried ? errors[k] : null);
   const { campuses, failed, retry } = useCampuses();
-  const options = campuses ? (v.campus && !campuses.includes(v.campus) ? [...campuses, v.campus] : campuses) : (v.campus ? [v.campus] : []);
+  // The Admin-maintained list, then "Other" (always offered once the list has loaded: OD-14), which asks for the campus name.
+  // A current value no longer on the list (a campus an Admin retired) is kept as an option so the form doesn't silently change it.
+  const listed = campuses ? (v.campus && v.campus !== OTHER && !campuses.includes(v.campus) ? [...campuses, v.campus] : campuses) : null;
+  const options = listed ? [...listed, OTHER] : (v.campus ? [v.campus] : []);
   return (
     <>
       <label className="field"><span>Full name</span><input value={v.name} onChange={set("name")} autoComplete="name" /><Err>{e("name")}</Err></label>
@@ -46,7 +49,7 @@ export function ProfileFields({ v, set, errors, tried, lockSap, lockEmail, kind 
       <label className="field"><span>Mobile</span><input type="tel" inputMode="numeric" value={v.phone} onChange={set("phone")} autoComplete="tel" placeholder="98xxxxxxxx" /><Err>{e("phone")}</Err></label>
       {kind === "NMIMS" ? (
         <label className="field"><span>NMIMS campus</span>
-          <select value={v.campus} onChange={set("campus")}><option value="">{campuses && !campuses.length && !v.campus ? "Campus list not available yet" : campuses || v.campus ? "Choose…" : failed ? "Couldn’t load campuses" : "Loading…"}</option>{options.map((c) => <option key={c}>{c}</option>)}</select>
+          <select value={v.campus} onChange={set("campus")}><option value="">{campuses || v.campus ? "Choose…" : failed ? "Couldn’t load campuses" : "Loading…"}</option>{options.map((c) => <option key={c}>{c}</option>)}</select>
           {failed && !campuses && <small className="field__hint">The campus list didn’t load. <button type="button" className="link" onClick={retry}>Try again</button></small>}
           <Err>{e("campus")}</Err>
         </label>
@@ -56,8 +59,8 @@ export function ProfileFields({ v, set, errors, tried, lockSap, lockEmail, kind 
           <label className="field"><span>City</span><input value={v.city} onChange={set("city")} autoComplete="address-level2" disabled={lockOrg} /><Err>{e("city")}</Err></label>
         </>
       )}
-      {kind === "NMIMS" && v.campus === "Other" && (
-        <label className="field"><span>Which campus or college?</span><input value={v.campusOther} onChange={set("campusOther")} autoComplete="organization" placeholder="Name of your campus or college" /><Err>{e("campusOther")}</Err></label>
+      {kind === "NMIMS" && v.campus === OTHER && (
+        <label className="field"><span>Your campus name</span><input value={v.campusOther} onChange={set("campusOther")} autoComplete="organization" maxLength={100} placeholder="Type your campus name" /><Err>{e("campusOther")}</Err></label>
       )}
       <label className="field"><span>Programme <i>(optional)</i></span><input value={v.program} onChange={set("program")} placeholder="B.Tech CSE, MBA Tech…" /><Err>{e("program")}</Err></label>
       <label className="field"><span>Year</span>
